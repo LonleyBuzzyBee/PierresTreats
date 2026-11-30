@@ -12,9 +12,19 @@ Install the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.
 
 The script restores the local `dotnet-ef` tool, applies the SQLite migration, and starts the site with hot reload at http://localhost:5090. In VS Code, use **Terminal → Run Task → Run Pierre's Treats locally** for the same flow. The local `Pierres/pierres.db` SQLite database stores account data, treats, carts, and orders across sign-outs and app restarts. It is ignored by Git. Visitors can browse saved treats without signing in; an account is required to change them. Bootstrap and Bootstrap Icons are stored under `Pierres/wwwroot/lib`, so the styling also works offline.
 
+## GitHub Pages catalogue
+
+The `/docs` folder contains a public, static snapshot of the local catalogue for GitHub Pages. It shows treats, ingredients, flavors, images, and prices. Account, cart, and order features require the ASP.NET Core app and are not available on GitHub Pages. After changing the local catalogue, refresh the snapshot and commit `/docs`:
+
+```powershell
+python scripts/export_pages.py
+```
+
+Publish from the `master` branch and `/docs` folder in the repository's Pages settings.
 ## Demo checkout
 
 Treat prices are entered in USD in the create and edit forms. Existing treats start without a price and must be priced before they can be added to a cart. Cart contents are saved in SQLite per account. The cart page shows quantities and totals. **Place order** saves a snapshot in order history and clears the cart. No payment is collected.
+
 ## Tests
 
 ```powershell
