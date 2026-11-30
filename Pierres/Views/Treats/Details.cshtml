@@ -1,26 +1,56 @@
+@model Pierres.Models.Treat
 @{
   Layout = "_Layout";
+  ViewBag.Title = "Treat details |";
 }
 
-@model Pierres.Models.Treat;
-<div class="box2">
-<h2>Treat Details</h2>
-<h3>@Html.DisplayNameFor(model => model.Type): @Html.DisplayFor(model => model.Type)</h3>
-
-@if(@Model.Flavors.Count == 0)
-{
-  <p>This treat does not have any flavors added</p>
-}
-else
-{
-  <h4>Flavors in this treat:</h4>
-  @foreach(var join in Model.Flavors)
+<section class="content-card card border-0 shadow-sm p-4 p-sm-5">
+  <p class="eyebrow mb-2">THE CATALOGUE</p>
+  <h1 class="h2 mb-3">@Model.Type</h1>
+  <p class="h4 mb-3">@(Model.PriceCents > 0 ? (Model.PriceCents / 100m).ToString("C") : "Price coming soon")</p>
+  @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
   {
-    <p>@join.Flavor.Type</p>
+    <img class="treat-photo mb-4" src="@Model.ImageUrl" alt="@Model.Type" />
   }
-}
+  @if (!string.IsNullOrWhiteSpace(Model.Ingredients))
+  {
+    <h2 class="h5 mb-2">Ingredients</h2>
+    <p class="treat-ingredients mb-4">@Model.Ingredients</p>
+  }
+  <h2 class="h5 mb-3">Flavors</h2>
 
-<p class="home">@Html.ActionLink("Back to treats", "Index")</p>
-<p class="home">@Html.ActionLink("Edit Treat", "Edit", new { id = Model.TreatId })</p>
-<p class="home">@Html.ActionLink("Delete Treat", "Delete", new { id = Model.TreatId })</p>
-</div>
+  @if (!Model.Flavors.Any())
+  {
+    <p class="text-muted">This treat does not have any flavors yet.</p>
+  }
+  else
+  {
+    <ul class="list-group mb-4">
+      @foreach (var join in Model.Flavors)
+      {
+        <li class="list-group-item">@join.Flavor.Type</li>
+      }
+    </ul>
+  }
+
+  @if (TempData["CartMessage"] is string cartMessage)
+  {
+    <div class="alert alert-info" role="status">@cartMessage</div>
+  }
+  @if (Model.PriceCents > 0)
+  {
+    <form method="post" action="@Url.Action("Add", "Cart")" class="d-flex flex-wrap align-items-center gap-2 mt-4">
+      @Html.AntiForgeryToken()
+      <input type="hidden" name="treatId" value="@Model.TreatId" />
+      <label for="add-quantity">Quantity</label>
+      <input id="add-quantity" name="quantity" type="number" min="1" max="99" value="1" class="form-control cart-quantity" />
+      <button type="submit" class="btn btn-primary"><i class="bi bi-cart-plus" aria-hidden="true"></i> Add to cart</button>
+    </form>
+  }
+
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a class="btn btn-outline-secondary" href="@Url.Action("Index")">Back to treats</a>
+    <a class="btn btn-outline-primary" href="@Url.Action("Edit", new { id = Model.TreatId })"><i class="bi bi-pencil" aria-hidden="true"></i> Edit treat</a>
+    <a class="btn btn-outline-danger" href="@Url.Action("Delete", new { id = Model.TreatId })"><i class="bi bi-trash" aria-hidden="true"></i> Delete treat</a>
+  </div>
+</section>

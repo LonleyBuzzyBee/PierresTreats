@@ -1,14 +1,55 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model Pierres.ViewModels.TreatFormViewModel
 @{
   Layout = "_Layout";
+  ViewBag.Title = "Add a treat |";
 }
-@model Pierres.Models.Treat
-<div class="box2">
-<h5>Add a new treat</h5>
-@using (Html.BeginForm())
-{
-  @Html.LabelFor(model => model.Type)
-  @Html.TextBoxFor(model => model.Type)
-  <input type="submit" value="Add new treat" />
-}
-<p class="home">@Html.ActionLink("Show all treats", "Index")</p>
-</div>
+
+<section class="content-card card border-0 shadow-sm p-4 p-sm-5">
+  <p class="eyebrow mb-2">THE CATALOGUE</p>
+  <h1 class="h2 mb-4">Add a treat</h1>
+
+  @if (!(bool)ViewBag.HasFlavors)
+  {
+    <div class="alert alert-info" role="status">
+      Create a flavor first, then return here to add a treat.
+      <a href="@Url.Action("Create", "Flavors")" class="alert-link">Add a flavor</a>
+    </div>
+  }
+
+  @Html.ValidationSummary(false, "", new { @class = "text-danger mb-3" })
+  @using (Html.BeginForm())
+  {
+    @Html.AntiForgeryToken()
+    <div class="mb-3">
+      @Html.LabelFor(model => model.Type, new { @class = "form-label" })
+      @Html.TextBoxFor(model => model.Type, new { @class = "form-control" })
+      @Html.ValidationMessageFor(model => model.Type, "", new { @class = "text-danger" })
+    </div>
+    <div class="mb-3">
+      @Html.LabelFor(model => model.Price, new { @class = "form-label" })
+      @Html.TextBoxFor(model => model.Price, "{0:0.00}", new { @class = "form-control", type = "number", min = "0.01", max = "99999.99", step = "0.01" })
+      @Html.ValidationMessageFor(model => model.Price, "", new { @class = "text-danger" })
+    </div>
+    <div class="mb-3">
+      @Html.LabelFor(model => model.ImageUrl, new { @class = "form-label" })
+      @Html.TextBoxFor(model => model.ImageUrl, new { @class = "form-control", type = "url", placeholder = "https://example.com/treat.jpg" })
+      @Html.ValidationMessageFor(model => model.ImageUrl, "", new { @class = "text-danger" })
+      <div class="form-text">Paste a direct image URL. You can leave this blank.</div>
+    </div>
+    <div class="mb-3">
+      @Html.LabelFor(model => model.Ingredients, new { @class = "form-label" })
+      @Html.TextAreaFor(model => model.Ingredients, 4, 40, new { @class = "form-control", placeholder = "List the main ingredients" })
+      @Html.ValidationMessageFor(model => model.Ingredients, "", new { @class = "text-danger" })
+    </div>
+    <div class="mb-4">
+      @Html.LabelFor(model => model.FlavorId, new { @class = "form-label" })
+      @Html.DropDownListFor(model => model.FlavorId, (IEnumerable<SelectListItem>)ViewBag.Flavors, "Choose a flavor", new { @class = "form-select" })
+      @Html.ValidationMessageFor(model => model.FlavorId, "", new { @class = "text-danger" })
+    </div>
+    <button type="submit" class="btn btn-primary" disabled="@(!(bool)ViewBag.HasFlavors)">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Add treat
+    </button>
+    <a class="btn btn-outline-secondary ms-2" href="@Url.Action("Index")">Back to treats</a>
+  }
+</section>

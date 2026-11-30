@@ -4,16 +4,15 @@
 
 @model Pierres.Models.Flavor
 
-<h4>Add a new flavor</h4>
-
-@using (Html.BeginForm())
-{
+<div class="box2">
+  <h1 class="h2 mb-3">Add a flavor</h1>
+  @Html.ValidationSummary(false)
+  @using (Html.BeginForm())
+  {
+    @Html.AntiForgeryToken()
     @Html.LabelFor(model => model.Type)
-    @Html.TextBoxFor(model => model.Type)
-
-    @Html.Label("Select a Treat")
-    @Html.DropDownList("TreatId")
-
-    <input type="submit" value="Add a new flavor" class="btn btn-default" />
-}
-<p>@Html.ActionLink("Look at all the flavors", "Index")</p> 
+    @Html.TextBoxFor(model => model.Type, new { @class = "form-control" })
+    <input type="submit" value="Add a flavor" class="btn btn-primary" />
+  }
+  <p class="home">@Html.ActionLink("Back to flavors", "Index")</p>
+</div>

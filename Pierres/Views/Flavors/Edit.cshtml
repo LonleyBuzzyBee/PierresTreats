@@ -7,9 +7,11 @@
 
 <div class="box2">
 <h4>Edit this flavor: @Html.DisplayFor(model => model.Type)</h4>
+@Html.ValidationSummary(false)
 
 @using (Html.BeginForm())
 {
+  @Html.AntiForgeryToken()
     @Html.HiddenFor(model => model.FlavorId)
 
     @Html.LabelFor(model => model.Type)

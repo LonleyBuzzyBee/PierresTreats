@@ -1,0 +1,67 @@
+@model IEnumerable<Pierres.Models.CartItem>
+@{
+  Layout = "_Layout";
+  ViewBag.Title = "Cart |";
+  var totalCents = Model.Sum(item => item.Treat.PriceCents * item.Quantity);
+}
+
+<section class="content-card card border-0 shadow-sm p-4 p-sm-5">
+  <p class="eyebrow mb-2">YOUR ACCOUNT</p>
+  <h1 class="h2 mb-4">Your cart</h1>
+  @if (TempData["CartMessage"] is string message)
+  {
+    <div class="alert alert-info" role="status">@message</div>
+  }
+  @if (!Model.Any())
+  {
+    <div class="empty-state text-center py-5 px-3">
+      <i class="bi bi-cart3 empty-icon" aria-hidden="true"></i>
+      <h2 class="h4 mt-3">Your cart is empty</h2>
+      <p>Add a treat from the catalogue to get started.</p>
+      <a class="btn btn-primary" href="@Url.Action("Index", "Treats")">Browse treats</a>
+    </div>
+  }
+  else
+  {
+    <div class="list-group mb-4">
+      @foreach (var item in Model)
+      {
+        <div class="list-group-item d-flex flex-wrap align-items-center gap-3">
+          @if (!string.IsNullOrWhiteSpace(item.Treat.ImageUrl))
+          {
+            <img class="treat-thumbnail" src="@item.Treat.ImageUrl" alt="@item.Treat.Type" loading="lazy" />
+          }
+          else
+          {
+            <span class="treat-thumbnail treat-placeholder" aria-hidden="true"><i class="bi bi-image"></i></span>
+          }
+          <div class="flex-grow-1">
+            <a href="@Url.Action("Details", "Treats", new { id = item.TreatId })">@item.Treat.Type</a>
+            <div class="small text-muted">@((item.Treat.PriceCents / 100m).ToString("C")) each</div>
+          </div>
+          <form method="post" action="@Url.Action("Update", "Cart", new { id = item.CartItemId })" class="d-flex align-items-center gap-2">
+            @Html.AntiForgeryToken()
+            <label for="quantity-@item.CartItemId" class="visually-hidden">Quantity for @item.Treat.Type</label>
+            <input id="quantity-@item.CartItemId" name="quantity" type="number" min="1" max="99" value="@item.Quantity" class="form-control cart-quantity" />
+            <button type="submit" class="btn btn-outline-primary btn-sm">Update</button>
+          </form>
+          <form method="post" action="@Url.Action("Update", "Cart", new { id = item.CartItemId })">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="quantity" value="0" />
+            <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Remove @item.Treat.Type"><i class="bi bi-trash" aria-hidden="true"></i> Remove</button>
+          </form>
+          <strong>@((item.Treat.PriceCents * item.Quantity / 100m).ToString("C"))</strong>
+        </div>
+      }
+    </div>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <p class="h4 mb-0">Total: @((totalCents / 100m).ToString("C"))</p>
+      <form method="post" action="@Url.Action("Checkout", "Cart")">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-primary"><i class="bi bi-bag-check" aria-hidden="true"></i> Place order</button>
+      </form>
+    </div>
+    <p class="text-muted small mt-3 mb-0">This is a demo checkout. No payment is collected.</p>
+  }
+  <a class="d-inline-block mt-4" href="@Url.Action("Orders", "Cart")">View your orders</a>
+</section>

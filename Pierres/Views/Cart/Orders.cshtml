@@ -1,0 +1,34 @@
+@model IEnumerable<Pierres.Models.BakeryOrder>
+@{
+  Layout = "_Layout";
+  ViewBag.Title = "Orders |";
+}
+<section class="content-card card border-0 shadow-sm p-4 p-sm-5">
+  <p class="eyebrow mb-2">YOUR ACCOUNT</p>
+  <h1 class="h2 mb-4">Your orders</h1>
+  @if (!Model.Any())
+  {
+    <p>No orders yet.</p>
+  }
+  else
+  {
+    @foreach (var order in Model)
+    {
+      <article class="border rounded p-3 mb-3">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+          <h2 class="h5 mb-0">Order #@order.BakeryOrderId</h2>
+          <span class="badge @(order.Status == "Placed" ? "text-bg-success" : "text-bg-secondary")">@order.Status</span>
+        </div>
+        <p class="small text-muted mb-2">@order.CreatedUtc.ToLocalTime().ToString("g")</p>
+        <ul class="mb-2">
+          @foreach (var item in order.Items)
+          {
+            <li>@item.Quantity × @item.TreatName — @((item.UnitPriceCents * item.Quantity / 100m).ToString("C"))</li>
+          }
+        </ul>
+        <strong>Total: @((order.TotalCents / 100m).ToString("C"))</strong>
+      </article>
+    }
+  }
+  <a class="btn btn-outline-primary" href="@Url.Action("Index", "Cart")">Back to cart</a>
+</section>

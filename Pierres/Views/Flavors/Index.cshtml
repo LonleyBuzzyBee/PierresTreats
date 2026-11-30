@@ -1,28 +1,35 @@
 @{
   Layout = "_Layout";
+  ViewBag.Title = "Flavors |";
 }
-
-@using Pierres.Models;
-@using System.Security.Claims
 @model IEnumerable<Pierres.Models.Flavor>
 
-<div class="box2">
-<h1><strong>Flavors</strong></h1>
+<section class="content-card card border-0 shadow-sm p-4 p-sm-5">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <p class="eyebrow mb-2">THE CATALOGUE</p>
+      <h1 class="h2 mb-0">Flavors</h1>
+    </div>
+    <a class="btn btn-primary" href="@Url.Action("Create", "Flavors")"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add a flavor</a>
+  </div>
 
-@if (Model.Any())
-{
- 
-    @foreach (Flavor flavor in Model)
-    {
-      <h4>@Html.ActionLink($"{flavor.Type}", "Details", new { id = flavor.FlavorId })</h4>
-    }
-  
-} 
-else
-{
-  <h3>No flavors available</h3>
-}
-<p class="home">@Html.ActionLink("Add new flavor", "Create")</p>
-</div>
-
-
+  @if (!Model.Any())
+  {
+    <div class="empty-state text-center py-5 px-3">
+      <i class="bi bi-stars empty-icon" aria-hidden="true"></i>
+      <h2 class="h4 mt-3">No flavors yet</h2>
+      <p class="mb-0">Add a flavor to start pairing it with treats.</p>
+    </div>
+  }
+  else
+  {
+    <div class="list-group">
+      @foreach (var flavor in Model)
+      {
+        <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="@Url.Action("Details", "Flavors", new { id = flavor.FlavorId })">
+          <span>@flavor.Type</span><i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+      }
+    </div>
+  }
+</section>

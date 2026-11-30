@@ -8,6 +8,7 @@
 
 @using (Html.BeginForm())
 {
+  @Html.AntiForgeryToken()
     @Html.HiddenFor(model => model.FlavorId)
 
     @Html.Label("Select a treat")

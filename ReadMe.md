@@ -1,64 +1,32 @@
-# _PierresTreats_
+# Pierre's Treats
 
-#### _An mvc app designed for Pierres customers, latest update 06/05/2020_
+A small bakery catalogue built with ASP.NET Core MVC, C#, Entity Framework Core, Identity, SQLite, Bootstrap 5.3, and Bootstrap Icons. Visitors can browse treats and flavors. Signed-in users can create, edit, and remove them. A treat is linked to a flavor when created; editing a treat can add another flavor without removing its existing ones. Treats also support an optional image URL and ingredients list.
 
-#### By _**Mai C.**_
+## Run locally
 
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0), then run this command from the repository root in PowerShell:
 
+```powershell
+.\run-local.ps1
+```
 
-## Description
+The script restores the local `dotnet-ef` tool, applies the SQLite migration, and starts the site with hot reload at http://localhost:5090. In VS Code, use **Terminal → Run Task → Run Pierre's Treats locally** for the same flow. The local `Pierres/pierres.db` SQLite database stores account data, treats, carts, and orders across sign-outs and app restarts. It is ignored by Git. Visitors can browse saved treats without signing in; an account is required to change them. Bootstrap and Bootstrap Icons are stored under `Pierres/wwwroot/lib`, so the styling also works offline.
 
-_This Mvc app was made for Pierres loyal customers, so that they could look up different treat items and their corrisponding flavors._
+## Demo checkout
 
-## Project Specifications
+Treat prices are entered in USD in the create and edit forms. Existing treats start without a price and must be priced before they can be added to a cart. Cart contents are saved in SQLite per account. The cart page shows quantities and totals. **Place order** saves a snapshot in order history and clears the cart. No payment is collected.
+## Tests
 
-| Behavior | Input | Output |
-|---|---|---|
-| a user can create an account |  click login |brings user to login screen |
-| a user can create a treat | click creat treat button, brings user to treat form hit add new treat button | new treat is showing |
-| a user can see treat details |click details button | shows treat info |
-| a user can edit a treat |  click edit treat in details and enter field | treat is then updated with new info |
-| a user can delete a treat |  user clicks on delete treat  in details brings to screen asking if user is sure about deleting item, click delete |  treat is removed|
-| a user can create a flavor | click creat flavor button, brings user to flavor form hit add new flavor button | new flavor is showing |
-| a user can see flavor details |click details button | shows flavor info |
-| a user can edit a flavor |  click edit flavor in details and enter field | flavor is then updated with new info |
-| a user can delete a flavor |  user clicks on delete flavor  in details brings to screen asking if user is sure about deleting item, click delete | flavor is removed|
+```powershell
+dotnet test Pierres.Tests/Pierres.Tests.csproj
+```
 
+Six integration tests cover public browsing, sign-in protection, password strength, antiforgery validation, creating a treat, and account-isolated cart and order placement. Each test uses a separate temporary SQLite database.
 
-## Setup/Installation Requirements
+## Refactor notes
 
-_In Terminal:_
+This branch moves the original .NET Core 2.2 and MySQL project to .NET 10 and SQLite. It replaces the original MySQL connection string in the current configuration, adds a new migration, requires a stronger password, locks out repeated failed sign-ins, and protects changing actions with sign-in and antiforgery checks.
 
-* Navigate to https://github.com/LonleyBuzzyBee/PierresTreats in browser.
-* Click green "Clone or Download" button in github.
-* Copy https://github.com/LonleyBuzzyBee/PierresTreats.git.
-* Paste link into terminal, do command "git clone [link]".
-* Navigate to folder called "PierresTreats".
-* Do command "dotnet restore" in terminal".
-* Then "dotnet ef migrations add Initial".
-* and then to update "dotnet ef database update".
-* make sure it is building correctly, so do commands "dotnet restore" and "dotnet build"
-* Finally "dotnet watch run" in terminal.
-* Live server will then run live app in you browser, enjoy.
+The old configuration had a password committed in Git history. If that password was used for a real database, rotate it; changing the current file does not erase previous commits. Public registration is still available, so any registered user can change the shared catalogue. Restricting edits to an administrator role is a next step before public deployment.
 
-
-## Known Bugs
-
-_No known bugs at this time._
-
-## Support and contact details
-
-_Have a bug or an issue with this application? [Open a new issue](https://github.com/LonleyBuzzyBee/PierresTreats/issues) here on GitHub._
-
-## Technologies Used
-
-_C#_
-_ASP.Net Razor_
-_Entity_
-_DotNet_
-
-### License
-
-[MIT](https://choosealicense.com/licenses/mit/)
-
-Copyright (c) 2020 **_Mai .C_**
+Original project by Mai C. (2020).

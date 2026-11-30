@@ -1,34 +1,42 @@
+@model Pierres.Models.Flavor
 @{
   Layout = "_Layout";
+  ViewBag.Title = "Flavor details |";
 }
 
-@model Pierres.Models.Flavor
+<section class="content-card card border-0 shadow-sm p-4 p-sm-5">
+  <p class="eyebrow mb-2">THE CATALOGUE</p>
+  <h1 class="h2 mb-3">@Model.Type</h1>
+  <h2 class="h5 mb-3">Treats with this flavor</h2>
 
-<div class="box2">
-<h2><em>Flavor info</em></h2>
-<h3>@Html.DisplayNameFor(model => model.Type): @Html.DisplayFor(model => model.Type)</h3>
-
-@if(@Model.Treats.Count == 0)
-{
-  <p>This flavor does not belong to any treats</p>
-}
-else
-{
-  <h4>Treats this flavor is in:</h4>
-  <ul>
-  @foreach(var join in Model.Treats)
+  @if (!Model.Treats.Any())
   {
-    <li>@join.Treat.Type</li>
-    @using (Html.BeginForm("DeleteTreat", "Flavors"))
-     {
-      @Html.Hidden("joinId", @join.TreatId)
-      <input type="submit" value="Delete"/>
-     }
+    <p class="text-muted">This flavor is not linked to any treats yet.</p>
   }
-  </ul>
-}
+  else
+  {
+    <ul class="list-group mb-4">
+      @foreach (var join in Model.Treats)
+      {
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span>@join.Treat.Type</span>
+          @using (Html.BeginForm("DeleteTreat", "Flavors", FormMethod.Post))
+          {
+            @Html.AntiForgeryToken()
+            @Html.Hidden("joinId", join.TreatFlavorId)
+            <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Remove @join.Treat.Type from @Model.Type">
+              <i class="bi bi-x-circle" aria-hidden="true"></i> Remove
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
 
-<p class="home">@Html.ActionLink("Back to list", "Index")</p>
-<p class="home">@Html.ActionLink("Edit Flavor", "Edit", new { id = Model.FlavorId })</p>
-<p class="home">@Html.ActionLink("Delete", "Delete", new { id = Model.FlavorId })</p>
-</div>
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a class="btn btn-outline-secondary" href="@Url.Action("Index")">Back to flavors</a>
+    <a class="btn btn-primary" href="@Url.Action("AddTreat", new { id = Model.FlavorId })"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add a treat</a>
+    <a class="btn btn-outline-primary" href="@Url.Action("Edit", new { id = Model.FlavorId })"><i class="bi bi-pencil" aria-hidden="true"></i> Edit flavor</a>
+    <a class="btn btn-outline-danger" href="@Url.Action("Delete", new { id = Model.FlavorId })"><i class="bi bi-trash" aria-hidden="true"></i> Delete flavor</a>
+  </div>
+</section>

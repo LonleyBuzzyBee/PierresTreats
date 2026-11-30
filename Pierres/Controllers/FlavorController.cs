@@ -1,121 +1,120 @@
-using Microsoft.AspNetCore.Mvc;
-using Pierres.Models;
-using System.Collections.Generic;
-using System.Linq;
-using System;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
-using System.Threading.Tasks;
-using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using Pierres.Models;
 
-namespace Pierres.Controllers
+namespace Pierres.Controllers;
+
+public class FlavorsController : Controller
 {
-  public class FlavorsController : Controller
-  {
     private readonly PierresContext _db;
-    private readonly UserManager<ApplicationUser> _userManager;
-    public FlavorsController(UserManager<ApplicationUser> userManager, PierresContext db)
+
+    public FlavorsController(PierresContext db) => _db = db;
+
+    public IActionResult Index() => View(_db.Flavors.OrderBy(f => f.Type).ToList());
+
+    public IActionResult Details(int id)
     {
-      _userManager = userManager;
-      _db = db;
+        var flavor = _db.Flavors.Include(f => f.Treats).ThenInclude(join => join.Treat)
+            .FirstOrDefault(f => f.FlavorId == id);
+        return flavor is null ? NotFound() : View(flavor);
     }
 
-      public ActionResult Index()
-      {
-      List<Flavor> model = _db.Flavors.ToList();
-      return View(model);
-    }
+    [Authorize]
+    public IActionResult Create() => View();
 
-      public ActionResult Create()
+    [Authorize, HttpPost]
+    public IActionResult Create([Bind("Type")] Flavor flavor)
     {
-      return View();
+        if (!ModelState.IsValid) return View(flavor);
+        flavor.Type = flavor.Type.Trim();
+        _db.Flavors.Add(flavor);
+        _db.SaveChanges();
+        return RedirectToAction(nameof(Index));
     }
 
-    [HttpPost]
-    public ActionResult Create(Flavor flavor)
+    [Authorize]
+    public IActionResult Edit(int id)
     {
-      _db.Flavors.Add(flavor);
-      _db.SaveChanges();
-      return RedirectToAction("Index");
+        var flavor = _db.Flavors.Find(id);
+        if (flavor is null) return NotFound();
+        PopulateTreats();
+        return View(flavor);
     }
 
-
-    public ActionResult Details(int id)
+    [Authorize, HttpPost]
+    public IActionResult Edit(int id, [Bind("Type")] Flavor input, int treatId = 0)
     {
-      var thisFlavor = _db.Flavors
-          .Include(flavor => flavor.Treats)
-          .ThenInclude(join => join.Treat)
-          .FirstOrDefault(flavor => flavor.FlavorId == id);
-      return View(thisFlavor);
+        var flavor = _db.Flavors.Find(id);
+        if (flavor is null) return NotFound();
+        if (!ModelState.IsValid)
+        {
+            input.FlavorId = id;
+            PopulateTreats();
+            return View(input);
+        }
+
+        flavor.Type = input.Type.Trim();
+        if (treatId != 0 && _db.Treats.Any(t => t.TreatId == treatId) &&
+            !_db.TreatFlavor.Any(join => join.TreatId == treatId && join.FlavorId == id))
+        {
+            _db.TreatFlavor.Add(new TreatFlavor { TreatId = treatId, FlavorId = id });
+        }
+        _db.SaveChanges();
+        return RedirectToAction(nameof(Index));
     }
 
-
-
-  [Authorize]
-    public async Task<ActionResult> Edit(int id)
+    [Authorize]
+    public IActionResult AddTreat(int id)
     {
-      var userId = this.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-      var currentUser = await _userManager.FindByIdAsync(userId);
-      var thisFlavor = _db.Flavors.FirstOrDefault(flavors => flavors.FlavorId == id);
-      ViewBag.TreatId = new SelectList(_db.Treats, "TreatId", "Type");
-      return View(thisFlavor);
+        var flavor = _db.Flavors.Find(id);
+        if (flavor is null) return NotFound();
+        PopulateTreats();
+        return View(flavor);
     }
 
-    [HttpPost]
-    public ActionResult Edit(Flavor flavor, int TreatId)
+    [Authorize, HttpPost]
+    public IActionResult AddTreat(int id, int treatId)
     {
-      if (TreatId != 0)
-      {
-        _db.TreatFlavor.Add(new TreatFlavor() { TreatId = TreatId, FlavorId = flavor.FlavorId });
-      }
-      _db.Entry(flavor).State = EntityState.Modified;
-      _db.SaveChanges();
-      return RedirectToAction("Index");
+        if (!_db.Flavors.Any(f => f.FlavorId == id) || !_db.Treats.Any(t => t.TreatId == treatId))
+            return NotFound();
+        if (!_db.TreatFlavor.Any(join => join.TreatId == treatId && join.FlavorId == id))
+        {
+            _db.TreatFlavor.Add(new TreatFlavor { TreatId = treatId, FlavorId = id });
+            _db.SaveChanges();
+        }
+        return RedirectToAction(nameof(Details), new { id });
     }
 
-    public ActionResult AddTreat(int id)
+    [Authorize]
+    public IActionResult Delete(int id)
     {
-      var thisFlavor = _db.Flavors.FirstOrDefault(flavors => flavors.FlavorId == id);
-      ViewBag.TreatId = new SelectList(_db.Treats, "TreatId", "Type");
-      return View(thisFlavor);
+        var flavor = _db.Flavors.Find(id);
+        return flavor is null ? NotFound() : View(flavor);
     }
 
-    [HttpPost]
-    public ActionResult AddTreat(Flavor flavor, int TreatId)
+    [Authorize, HttpPost, ActionName("Delete")]
+    public IActionResult DeleteConfirmed(int id)
     {
-      if (TreatId != 0)
-      {
-        _db.TreatFlavor.Add(new TreatFlavor() { TreatId = TreatId, FlavorId = flavor.FlavorId });
-      }
-      _db.SaveChanges();
-      return RedirectToAction("Index");
+        var flavor = _db.Flavors.Find(id);
+        if (flavor is null) return NotFound();
+        _db.Flavors.Remove(flavor);
+        _db.SaveChanges();
+        return RedirectToAction(nameof(Index));
     }
 
-    public ActionResult Delete(int id)
+    [Authorize, HttpPost]
+    public IActionResult DeleteTreat(int joinId)
     {
-      var thisFlavor = _db.Flavors.FirstOrDefault(flavors => flavors.FlavorId == id);
-      return View(thisFlavor);
+        var join = _db.TreatFlavor.Find(joinId);
+        if (join is null) return NotFound();
+        var flavorId = join.FlavorId;
+        _db.TreatFlavor.Remove(join);
+        _db.SaveChanges();
+        return RedirectToAction(nameof(Details), new { id = flavorId });
     }
 
-    [HttpPost, ActionName("Delete")]
-    public ActionResult DeleteConfirmed(int id)
-    {
-      var thisFlavor = _db.Flavors.FirstOrDefault(flavors => flavors.FlavorId == id);
-      _db.Flavors.Remove(thisFlavor);
-      _db.SaveChanges();
-      return RedirectToAction("Index");
-    }
-
-    [HttpPost]
-    public ActionResult DeleteTreat(int joinId)
-    {
-      var joinEntry = _db.TreatFlavor.FirstOrDefault(entry => entry.TreatFlavorId == joinId);
-      _db.TreatFlavor.Remove(joinEntry);
-      _db.SaveChanges();
-      return RedirectToAction("Index");
-    }
-
-  }
+    private void PopulateTreats() =>
+        ViewBag.TreatId = new SelectList(_db.Treats.OrderBy(t => t.Type), "TreatId", "Type");
 }

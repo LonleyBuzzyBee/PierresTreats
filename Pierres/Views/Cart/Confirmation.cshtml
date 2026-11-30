@@ -1,0 +1,18 @@
+@model Pierres.Models.BakeryOrder
+@{
+  Layout = "_Layout";
+  ViewBag.Title = "Order placed |";
+}
+<section class="content-card card border-0 shadow-sm p-4 p-sm-5">
+  <p class="eyebrow mb-2">YOUR ACCOUNT</p>
+  <h1 class="h2 mb-3">Order placed</h1>
+  <p class="alert alert-success">Order #@Model.BakeryOrderId is saved to your account. No payment was collected.</p>
+  <ul class="mb-3">
+    @foreach (var item in Model.Items)
+    {
+      <li>@item.Quantity × @item.TreatName — @((item.UnitPriceCents * item.Quantity / 100m).ToString("C"))</li>
+    }
+  </ul>
+  <p class="fw-semibold">Total: @((Model.TotalCents / 100m).ToString("C"))</p>
+  <a class="btn btn-primary" href="@Url.Action("Orders", "Cart")">View your orders</a>
+</section>

@@ -1,20 +1,51 @@
+@model IEnumerable<Pierres.Models.Treat>
 @{
   Layout = "_Layout";
-}
-@using Pierres.Models;
-@model List<Pierres.Models.Treat>;
-
-<div class="box2">
-<h2><strong>Treats</strong><h2/>
-
-@if (@Model.Count == 0)
-{
-  <h3>no treats have been added</h3>
-}
-@foreach (Treat treat in Model)
-{
-  <h4>@Html.ActionLink($"{treat.Type}", "Details", new { id = treat.TreatId })</h4>
+  ViewBag.Title = "Treats |";
 }
 
-<p class="home">@Html.ActionLink("Add new treat", "Create")</p>
-</div>
+<section class="content-card card border-0 shadow-sm p-4 p-sm-5">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <p class="eyebrow mb-2">THE CATALOGUE</p>
+      <h1 class="h2 mb-0">Treats</h1>
+    </div>
+    <a class="btn btn-primary" href="@Url.Action("Create", "Treats")"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add a treat</a>
+  </div>
+
+  @if (!Model.Any())
+  {
+    <div class="empty-state text-center py-5 px-3">
+      <i class="bi bi-bag-heart empty-icon" aria-hidden="true"></i>
+      <h2 class="h4 mt-3">No treats yet</h2>
+      <p class="mb-0">The catalogue is ready for its first treat.</p>
+    </div>
+  }
+  else
+  {
+    <div class="list-group">
+      @foreach (var treat in Model)
+      {
+        <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="@Url.Action("Details", "Treats", new { id = treat.TreatId })">
+          @if (!string.IsNullOrWhiteSpace(treat.ImageUrl))
+          {
+            <img class="treat-thumbnail" src="@treat.ImageUrl" alt="@treat.Type" loading="lazy" />
+          }
+          else
+          {
+            <span class="treat-thumbnail treat-placeholder" aria-hidden="true"><i class="bi bi-image"></i></span>
+          }
+          <span class="flex-grow-1">
+            <strong class="d-block">@treat.Type</strong>
+            <small class="d-block">@(treat.PriceCents > 0 ? (treat.PriceCents / 100m).ToString("C") : "Price coming soon")</small>
+            @if (treat.Flavors.Any())
+            {
+              <small class="text-muted">@string.Join(", ", treat.Flavors.Select(join => join.Flavor.Type).OrderBy(type => type))</small>
+            }
+          </span>
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+      }
+    </div>
+  }
+</section>

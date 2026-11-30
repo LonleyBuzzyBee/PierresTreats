@@ -6,19 +6,21 @@
 @model RegisterViewModel
 <div class="box2">
 
-<h2>Register a new user</h2>
+<h1 class="h2 mb-3">Create an account</h1>
+@Html.ValidationSummary(false)
 <hr />
 @using (Html.BeginForm("Register", "Account", FormMethod.Post))
 {
+  @Html.AntiForgeryToken()
   @Html.LabelFor(user => user.Email)
-  @Html.TextBoxFor(user=> user.Email)
+  @Html.TextBoxFor(user=> user.Email, new { @class = "form-control", type = "email", autocomplete = "email" })
 
   @Html.LabelFor(user=> user.Password)
-  @Html.PasswordFor(user=> user.Password)
+  @Html.PasswordFor(user=> user.Password, new { @class = "form-control", autocomplete = "new-password" })
 
   @Html.LabelFor(user=> user.ConfirmPassword)
-  @Html.PasswordFor(user=> user.ConfirmPassword)
+  @Html.PasswordFor(user=> user.ConfirmPassword, new { @class = "form-control", autocomplete = "new-password" })
 
-  <input type="submit" value="Register" />
+  <input type="submit" value="Register" class="btn btn-primary" />
 }
 </div>

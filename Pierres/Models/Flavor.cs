@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace Pierres.Models
 {
@@ -9,8 +10,8 @@ namespace Pierres.Models
       this.Treats = new HashSet<TreatFlavor>();
     }
     public int FlavorId { get; set; }
-    public string Type { get; set; }
-    public virtual ApplicationUser User{ get; set; }
+    [Required, StringLength(80)]
+    public string Type { get; set; } = string.Empty;
     public ICollection<TreatFlavor> Treats { get; }
 
   }

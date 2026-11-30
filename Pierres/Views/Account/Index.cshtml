@@ -2,22 +2,25 @@
   Layout = "_Layout";
 }
 
-@using System.Security.Claims
-
 <div class="box">
-<h2><em>Authentication with Identity</em></h2>
+<h1 class="h2 mb-3">Your account</h1>
 
-@if (User.Identity.IsAuthenticated)
+@if (User.Identity?.IsAuthenticated == true)
 {
-    <p>Hello @User.Identity.Name!</p>
+    <p>Signed in as @User.Identity.Name</p>
+    <div class="d-flex justify-content-center gap-2 mb-3"><a class="btn btn-primary" href="@Url.Action("Index", "Cart")"><i class="bi bi-cart3" aria-hidden="true"></i> Your cart</a><a class="btn btn-outline-primary" href="@Url.Action("Orders", "Cart")">Your orders</a></div>
     @using (Html.BeginForm("LogOff", "Account"))
     {
-      <input type="submit" class="btn btn-default" value="Log out" />
+      @Html.AntiForgeryToken()
+      <input type="submit" class="btn btn-outline-primary" value="Log out" />
     }
 }
 else
 {
-    <p>@Html.ActionLink("Register", "Register")</p>
-    <p>@Html.ActionLink("Log in", "Login")</p>
+    <p>Sign in to manage treats and flavors.</p>
+    <div class="d-flex justify-content-center gap-2">
+      <a class="btn btn-primary" href="@Url.Action("Login", "Account")">Log in</a>
+      <a class="btn btn-outline-primary" href="@Url.Action("Register", "Account")">Register</a>
+    </div>
 }
 </div>

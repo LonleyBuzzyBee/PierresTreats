@@ -1,73 +1,63 @@
-using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Pierres.Models;
-using System.Threading.Tasks;
 using Pierres.ViewModels;
 
-namespace Pierres.Controllers
+namespace Pierres.Controllers;
+
+public class AccountController : Controller
 {
-  public class AccountController : Controller
-  {
-    private readonly PierresContext _db;
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly UserManager<ApplicationUser> _users;
+    private readonly SignInManager<ApplicationUser> _signIn;
 
-    public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, PierresContext db)
+    public AccountController(UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn)
     {
-      _userManager = userManager;
-      _signInManager = signInManager;
-      _db = db;
+        _users = users;
+        _signIn = signIn;
     }
 
-    public ActionResult Index()
-    {
-      return View();
-    }
+    public IActionResult Index() => View();
 
-    public IActionResult Register()
-    {
-      return View();
-    }
+    public IActionResult Register() => View();
 
     [HttpPost]
-    public async Task<ActionResult> Register(RegisterViewModel model)
+    public async Task<IActionResult> Register(RegisterViewModel model)
     {
-      var user = new ApplicationUser { UserName = model.Email };
-      IdentityResult result = await _userManager.CreateAsync(user, model.Password);
-      if (result.Succeeded)
-      {
-        return RedirectToAction("Index");
-      }
-      else
-      {
-        return View();
-      }
+        if (!ModelState.IsValid) return View(model);
+
+        var user = new ApplicationUser { UserName = model.Email, Email = model.Email };
+        var result = await _users.CreateAsync(user, model.Password);
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors) ModelState.AddModelError(string.Empty, error.Description);
+            return View(model);
+        }
+
+        await _signIn.SignInAsync(user, isPersistent: false);
+        return RedirectToAction(nameof(Index));
     }
 
-    public ActionResult Login()
-    {
-      return View();
-    }
-
-    [HttpPost]
-    public async Task<ActionResult> Login(LoginViewModel model)
-    {
-      Microsoft.AspNetCore.Identity.SignInResult result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, isPersistent: true, lockoutOnFailure: false);
-      if (result.Succeeded)
-      {
-        return RedirectToAction("Index");
-      }
-      else
-      {
-        return View();
-      }
-    }
+    public IActionResult Login() => View();
 
     [HttpPost]
-    public async Task<ActionResult> LogOff()
+    public async Task<IActionResult> Login(LoginViewModel model)
     {
-      await _signInManager.SignOutAsync();
-      return RedirectToAction("Index");
+        if (!ModelState.IsValid) return View(model);
+
+        var result = await _signIn.PasswordSignInAsync(model.Email, model.Password,
+            isPersistent: false, lockoutOnFailure: true);
+        if (result.Succeeded) return RedirectToAction(nameof(Index));
+
+        ModelState.AddModelError(string.Empty,
+            result.IsLockedOut ? "Account temporarily locked. Please try again later." : "Invalid login attempt.");
+        return View(model);
     }
-  }
+
+    [Authorize, HttpPost]
+    public async Task<IActionResult> LogOff()
+    {
+        await _signIn.SignOutAsync();
+        return RedirectToAction(nameof(Index));
+    }
 }
